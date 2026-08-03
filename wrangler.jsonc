@@ -1,0 +1,21 @@
+{
+  // 纯静态站点：没有 Worker 脚本，只有 vite build 产出的静态资源，
+  // 所以不需要 "main"，也没有任何绑定。
+  //
+  // 这个文件存在的另一个作用是挡住 wrangler 的 auto-config：
+  // 仓库里没有 wrangler 配置时，Workers Builds 会自己猜项目类型，
+  // 并往 package.json 的 build 脚本里塞一句 `wrangler types --check`，
+  // 而这个项目没有绑定、从来不会生成 worker-configuration.d.ts，
+  // --check 找不到文件就直接让构建失败。
+  //
+  // ⚠️ "name" 必须和 Cloudflare 面板里 Worker 的名字一致，否则会部署到另一个 Worker。
+  "name": "f-box-site",
+  "compatibility_date": "2026-08-03",
+  "assets": {
+    "directory": "./build",
+    // 所有真实路由（/、/faq/、/feedback-thanks/）都已预渲染，
+    // 真正不存在的地址应该返回 404，而不是拿首页顶包。
+    // adapter-static 的 fallback 就是 404.html，正好对上。
+    "not_found_handling": "404-page"
+  }
+}
