@@ -5,6 +5,7 @@
 	import Navbar from '$lib/components/Navbar.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import FeedbackButton from '$lib/components/FeedbackButton.svelte';
+	import SponsorModal from '$lib/components/SponsorModal.svelte';
 
 	let { children } = $props();
 
@@ -33,3 +34,4 @@
 </div>
 
 <FeedbackButton />
+<SponsorModal />

@@ -1,5 +1,6 @@
 <script lang="ts">
     import { downloads, highlights, site } from "$lib/config";
+    import { sponsorDialog } from "$lib/sponsor.svelte";
     import {
         Badge,
         Button,
@@ -171,5 +172,30 @@
                 <Icon name="arrowRight" size={16} />
             </Button>
         </div>
+    </Card>
+</Section>
+
+<!-- 赞助 -->
+<Section spacing="sm">
+    <Card
+        padding="lg"
+        class="border-brand/25 bg-brand/5 flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left"
+    >
+        <span
+            class="bg-brand/10 text-brand flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+        >
+            <Icon name="cup" size={22} />
+        </span>
+        <div class="flex-1">
+            <h2 class="font-semibold tracking-tight">
+                {site.name} 是免费开源的
+            </h2>
+            <p class="text-muted mt-1.5 text-sm leading-relaxed text-pretty">
+                没有广告、没有内购、不收集数据。如果它帮你找回了当年的那些游戏，可以在爱发电上请我喝杯奶茶。
+            </p>
+        </div>
+        <Button variant="secondary" onclick={sponsorDialog.show} class="shrink-0"
+            >请我喝杯奶茶</Button
+        >
     </Card>
 </Section>

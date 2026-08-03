@@ -61,6 +61,80 @@
 	}
 }
 
+/*
+ * 原生 <select> 的选项列表由操作系统绘制，CSS 基本管不到 —— 圆角、内边距、
+ * hover 高亮都改不动，弹出面板本身更是碰不到。所以下面只在支持
+ * appearance: base-select 的浏览器（Chrome 135+）里接管整个下拉面板，做成和
+ * Modal / Card 一致的圆角浮层；其余浏览器保持原生外观，深色模式靠 theme 设的
+ * color-scheme 生效。
+ *
+ * 不给 option 兜底配色是刻意的：作者背景色和 UA 高亮的叠加行为各家不一致，
+ * 设了反而可能让原生 hover 高亮变得看不见。
+ *
+ * 这些规则不放进 Select.svelte 的 <style>：Svelte 会给作用域样式做未使用剪枝，
+ * ::picker() / ::checkmark 这类它不认识的伪元素有被删掉的风险。
+ */
+@supports (appearance: base-select) {
+	/*
+	 * Select.svelte 上挂着 Tailwind 的 appearance-none（原生形态下用来藏系统箭头）。
+	 * 这条规则不在任何 @layer 里，未分层样式在层叠里优先于 @layer utilities，
+	 * 所以能盖住它 —— 顺序无关，别把它挪进 @layer。
+	 */
+	select,
+	select::picker(select) {
+		appearance: base-select;
+	}
+
+	/* UA 自带的箭头会和 Select.svelte 里那个绝对定位的 chevron 重叠。 */
+	select::picker-icon {
+		display: none;
+	}
+
+	select::picker(select) {
+		/*
+		 * 面板是锚定定位的 popover，用 margin 就能把它从 select 上推开。
+		 * 写 margin-block 而不是 margin-top：下方空间不够时面板会翻到上面去，
+		 * 只设 top 的话翻转后那 4px 会变成往下贴，反而压住 select。
+		 */
+		margin-block: 0.25rem;
+		border: 1px solid var(--color-line);
+		border-radius: 0.75rem;
+		/* 面板在 top layer 里渲染，字体和字号都得显式写，不会从 select 继承。 */
+		font-family: var(--font-sans);
+		font-size: 0.875rem;
+		background-color: var(--color-canvas);
+		padding: 0.25rem;
+		box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.3);
+	}
+
+	option {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		border-radius: 0.5rem;
+		padding: 0.5rem 0.625rem;
+	}
+
+	/* 原生 focus 环在这么窄的行里太吵，用背景色表示落点就够。 */
+	option:hover,
+	option:focus {
+		background-color: var(--color-surface);
+		outline: none;
+	}
+
+	option:checked {
+		color: var(--color-brand);
+		font-weight: 500;
+	}
+
+	/* 勾默认在最左边，会把文字挤成两列参差不齐，挪到行尾。 */
+	option::checkmark {
+		order: 1;
+		margin-left: auto;
+		color: var(--color-brand);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;

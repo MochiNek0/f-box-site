@@ -50,6 +50,32 @@ export const nav = [
   { label: "常见问题", href: "/faq/" },
 ] as const;
 
+/**
+ * 赞助入口，走爱发电。
+ *
+ * 为什么不直接贴微信/支付宝的个人收款码：央行 259 号文限制个人静态收款码用于
+ * 远程非面对面收款，挂在公网上容易被风控限额甚至悄悄失效；而且个人码图片带着
+ * 头像和部分真名，会被扒去做诈骗页面。爱发电是持牌商户，同时支持微信和支付宝，
+ * 这边只暴露一个主页链接。
+ *
+ * 爱发电没有能嵌进静态页面的 SDK —— 官方开发者 API 是用来查赞助者名单的，
+ * 要在服务端存 token，本站是纯静态站用不上，所以这里就是一个跳转链接。
+ */
+export const sponsor = {
+  /**
+   * ⚠️ 必填：把 YOUR_AFDIAN_ID 换成你自己的爱发电用户名，
+   * 也就是后台「我的主页」地址 https://afdian.com/a/xxx 里最后那一段。
+   * 老域名 afdian.net 也还能用，但 .com 是现在的正式域名。
+   */
+  url: "https://afdian.com/a/mochineko-fbox",
+  /**
+   * 爱发电后台可以下载自己主页的二维码。存成 static/afdian-qr.png 之后把这里
+   * 改成 "/afdian-qr.png"，弹窗里就会显示二维码；保持 null 则只显示跳转按钮。
+   * 图源用 400px 以上的 PNG（弹窗里按 200px 渲染），别用有损压缩。
+   */
+  qr: null as string | null,
+};
+
 export type DownloadOption = {
   platform: string;
   icon: IconName;
