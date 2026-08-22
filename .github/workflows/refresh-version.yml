@@ -1,0 +1,43 @@
+name: 定时刷新官网版本号
+
+# f-box 发版后不需要动这个仓库：官网构建时会自己从 R2 的 update.json
+# 拉最新版本号，这个工作流只负责定时把 Cloudflare「叫醒」重新构建。
+#
+# 首次启用需要两个一次性步骤：
+# 1. Cloudflare 面板 → Workers & Pages → f-box-site → Settings → Builds
+#    → Deploy Hooks：创建一个指向 main 分支的 hook，复制生成的 URL；
+# 2. 本仓库 Settings → Secrets and variables → Actions → New repository
+#    secret：名字填 CF_DEPLOY_HOOK_URL，值就是上面的 URL。
+#
+# 发完版想立刻更新官网，到 Actions 页面手动 Run workflow 即可，不用等定时。
+
+on:
+  schedule:
+    # 每天 UTC 20:41（北京时间次日凌晨 4:41），错开整点调度高峰。
+    # 注意：schedule 只在默认分支（main）上的这份文件生效。
+    - cron: "41 20 * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger-cloudflare-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检查 Deploy Hook 已配置
+        env:
+          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "${CF_DEPLOY_HOOK_URL:-}" ]; then
+            echo "::error::缺少 secret CF_DEPLOY_HOOK_URL —— 先到 Cloudflare 面板创建 Deploy Hook，再存到本仓库的 Actions Secrets，步骤见本文件头部注释。"
+            exit 1
+          fi
+
+      - name: 触发 Cloudflare Workers Builds
+        env:
+          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+        run: |
+          response=$(curl -fsS -X POST "$CF_DEPLOY_HOOK_URL")
+          echo "$response"
+          build_uuid=$(printf '%s' "$response" | sed -n 's/.*"build_uuid"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+          if [ -n "$build_uuid" ]; then
+            echo "::notice::已触发 Cloudflare 构建：$build_uuid"
+          fi

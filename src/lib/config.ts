@@ -1,7 +1,9 @@
 import type { IconName } from "./icons";
 
 /**
- * 全站唯一的内容来源。发版后只需要改这里的 version，下载链接会自动跟着走。
+ * 全站唯一的内容来源。FAQ、导航等文案改这里；
+ * 版本号不用动 —— 构建时 vite.config.ts 会自动从 R2 的 update.json
+ * 解析最新版本并以下面的常量注入，发版后官网会自己跟上。
  */
 
 export const FEEDBACK_EMAIL = "tech.mochineko@gmail.com";
@@ -27,7 +29,8 @@ export const FEEDBACK_UPLOAD = {
   accept: "image/png,image/jpeg,image/webp,image/gif",
 } as const;
 
-const VERSION = "0.0.8";
+/** 构建时由 vite.config.ts 注入（见 src/app.d.ts 的类型声明），源是 R2 update.json。 */
+const VERSION: string = __FBOX_VERSION__;
 const REPO = "https://github.com/MochiNek0/f-box";
 /** 发布流水线同时把产物推到 R2，路径前缀带 v，git tag 不带。 */
 const CDN = "https://fbox-cdn.bearbug.dpdns.org";

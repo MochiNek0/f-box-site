@@ -66,8 +66,16 @@ import { Button, Card, Icon, Section } from '$lib/components/ui';
 | `Accordion`                     | 基于原生 `<details>`，无 JS 也能展开。传 `items: {q, a}[]`。                                                                |
 | `Input` / `Textarea` / `Select` | 自带 label 与 `id` 关联，外观集中在 `ui/control.ts` 的 `controlClasses`。                                                   |
 
-**文案与数据都在 `src/lib/config.ts`。** 发版后只改 `VERSION`，首页两处下载链接会自动跟着走（R2 路径带 `v` 前缀，GitHub tag 不带，已在配置里处理）。FAQ 增删改也在这个文件，页面不用动。
+**文案与数据都在 `src/lib/config.ts`。** 首页下载链接、FAQ 增删改都在这个文件，页面不用动。版本号是唯一例外：它由构建时自动解析（见下），config.ts 里不再存具体值。
 
 ## 部署
 
 `npm run build` 产出 `build/`，`404.html` 作为 SPA fallback。Cloudflare Pages / GitHub Pages / Netlify 直接指向该目录即可；若换成 SSR 平台，替换 `vite.config.ts` 里的 adapter。
+
+## 版本号自动化
+
+官网版本号不需要手动更新。构建时 `vite.config.ts` 会请求 R2 上的 [update.json](https://fbox-cdn.bearbug.dpdns.org/update.json)（f-box 发版流水线维护的同一份清单），解析最新版本并 HEAD 校验安装包已存在后才采用；网络失败则回落到文件内的 `FALLBACK_VERSION`，构建永远不会因此挂掉。想手动指定版本时设置环境变量 `FBOX_VERSION` 即可。
+
+自动重建由 `.github/workflows/refresh-version.yml` 负责：每天定时 POST Cloudflare 的 Deploy Hook 触发重新构建。**首次启用要配一次 secret**（步骤写在 workflow 文件头部注释里）：Cloudflare 面板创建 Deploy Hook → 存为本仓库 Actions secret `CF_DEPLOY_HOOK_URL`。之后 f-box 发版什么都不用做，官网最多 24 小时自动跟上；急着上线就去 Actions 手动 Run workflow。
+
+额度方面不用担心：Workers Builds 免费层限的是每月 3,000 构建**分钟**，本站单次构建约 1~2 分钟，每天一次一个月只占 1%~2%。
