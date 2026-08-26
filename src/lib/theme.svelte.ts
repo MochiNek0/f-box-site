@@ -13,6 +13,9 @@ function createTheme() {
 		if (!browser) return;
 		document.documentElement.classList.toggle('dark', next === 'dark');
 		document.documentElement.style.colorScheme = next;
+		// 跟 app.html 的引导脚本保持一致：浏览器顶栏配色随主题切换。
+		const tc = document.querySelector('meta[name="theme-color"]');
+		if (tc) tc.setAttribute('content', next === 'dark' ? '#09090b' : '#ffffff');
 		if (persist) localStorage.setItem(STORAGE_KEY, next);
 	}
 

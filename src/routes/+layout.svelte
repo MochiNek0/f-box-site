@@ -1,6 +1,5 @@
 <script lang="ts">
 	import './layout.css';
-	import { site } from '$lib/config';
 	import { theme } from '$lib/theme.svelte';
 	import Navbar from '$lib/components/Navbar.svelte';
 	import Footer from '$lib/components/Footer.svelte';
@@ -11,12 +10,6 @@
 
 	$effect(() => theme.init());
 </script>
-
-<svelte:head>
-	<meta name="description" content={site.description} />
-	<meta property="og:site_name" content={site.name} />
-	<meta property="og:type" content="website" />
-</svelte:head>
 
 <a
 	href="#main"

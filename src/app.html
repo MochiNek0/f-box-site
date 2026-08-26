@@ -3,7 +3,11 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<!-- theme-color 由下方引导脚本按当前主题写入，再由 src/lib/theme.svelte.ts 在切换时更新 -->
+		<meta name="theme-color" content="#ffffff" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 		<!-- 首屏绘制前定好主题，避免深浅色闪烁。存储键与 src/lib/theme.svelte.ts 保持一致。 -->
 		<script>
 			(function () {
@@ -14,6 +18,8 @@
 						: window.matchMedia('(prefers-color-scheme: dark)').matches;
 					document.documentElement.classList.toggle('dark', dark);
 					document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+					var tc = document.querySelector('meta[name="theme-color"]');
+					if (tc) tc.setAttribute('content', dark ? '#09090b' : '#ffffff');
 				} catch (e) {}
 			})();
 		</script>

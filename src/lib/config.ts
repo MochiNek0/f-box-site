@@ -35,11 +35,20 @@ const REPO = "https://github.com/MochiNek0/f-box";
 /** 发布流水线同时把产物推到 R2，路径前缀带 v，git tag 不带。 */
 const CDN = "https://fbox-cdn.bearbug.dpdns.org";
 
+/**
+ * 站点正式访问地址（不带尾部斜杠）。用于 canonical、sitemap、og:url 等
+ * 所有需要绝对 URL 的地方。换域名时只改这一处。
+ */
+const SITE_URL = "https://fbox.dpdns.org";
+
 export const site = {
   name: "F-Box",
   tagline: "极简 Flash 游戏浏览器",
   description:
     "现代浏览器停止支持 Flash 之后，F-Box 让那些游戏重新跑起来——自动识别插件、多标签、变速与自动化，开箱即用。",
+  url: SITE_URL,
+  /** 社交分享图（1200×630），构建产物在 static/og.png，Seo 组件会拼成绝对 URL。 */
+  ogImage: "/og.png",
   version: VERSION,
   repo: REPO,
   license: "MIT",

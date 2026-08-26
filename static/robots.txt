@@ -1,3 +1,6 @@
-# allow crawling everything by default
+# 允许全部抓取；不想被收录的页面（如反馈完成页）靠页面级 noindex 控制。
 User-agent: *
 Disallow:
+
+# 站点地图
+Sitemap: https://fbox.dpdns.org/sitemap.xml

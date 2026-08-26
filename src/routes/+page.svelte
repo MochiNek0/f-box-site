@@ -9,12 +9,43 @@
         Icon,
         Section,
     } from "$lib/components/ui";
+    import Seo from "$lib/components/Seo.svelte";
 
     const windows = downloads[0];
+
+    // 结构化数据：告诉搜索引擎这是一款软件应用，有机会拿到应用类富结果。
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: site.name,
+        description: site.description,
+        applicationCategory: "GameApplication",
+        operatingSystem: "Windows",
+        url: site.url,
+        downloadUrl: windows.primary?.href,
+        softwareVersion: site.version,
+        license: site.licenseUrl,
+        offers: {
+            "@type": "Offer",
+            price: "0",
+            priceCurrency: "CNY",
+        },
+        author: {
+            "@type": "Organization",
+            name: site.name,
+            url: site.repo,
+        },
+    };
+
+    // Svelte 不会对 <script> 标签内的 {…} 表达式求值，所以用 {@html} 注入整段；
+    // 结束标签拆成两段拼接，避免它提前终结本组件的脚本块。
+    const ldJson = `<script type="application/ld+json">${JSON.stringify(jsonLd)}<` + `/script>`;
 </script>
 
+<Seo title={`${site.name} · ${site.tagline}`} />
+
 <svelte:head>
-    <title>{site.name} · {site.tagline}</title>
+    {@html ldJson}
 </svelte:head>
 
 <!-- Hero -->

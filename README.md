@@ -24,14 +24,15 @@ npm run preview  # 预览生产构建
 
 ```
 src/
-├── app.html                     # 首屏主题引导脚本（防深浅色闪烁）
+├── app.html                     # 首屏主题引导脚本（防深浅色闪烁）+ theme-color / 触摸图标
 ├── lib/
-│   ├── config.ts                # 站点全部文案与数据：版本、下载链接、FAQ、导航
+│   ├── config.ts                # 站点全部文案与数据：版本、下载链接、FAQ、导航、域名
 │   ├── icons.ts                 # SVG 图标注册表
-│   ├── theme.svelte.ts          # 深浅色主题状态
+│   ├── theme.svelte.ts          # 深浅色主题状态（切换时同步 theme-color）
 │   ├── utils.ts                 # cn() class 拼接
 │   └── components/
 │       ├── ui/                  # 通用基础组件（见下）
+│       ├── Seo.svelte           # 页面 SEO 出口：canonical / OG / Twitter / robots
 │       ├── Navbar.svelte
 │       ├── Footer.svelte
 │       ├── FeedbackButton.svelte
@@ -40,8 +41,10 @@ src/
 └── routes/
     ├── layout.css               # 设计令牌（唯一的颜色来源）
     ├── +layout.svelte           # Navbar + main + Footer + 浮动反馈按钮
-    ├── +page.svelte             # 首页（下载）
-    └── faq/+page.svelte         # 常见问题
+    ├── +page.svelte             # 首页（下载）+ SoftwareApplication 结构化数据
+    ├── faq/+page.svelte         # 常见问题 + FAQPage 结构化数据
+    ├── feedback-thanks/+page.svelte  # 反馈完成页（noindex）
+    └── sitemap.xml/+server.ts   # 预渲染站点地图
 ```
 
 ## 约定
@@ -67,6 +70,15 @@ import { Button, Card, Icon, Section } from '$lib/components/ui';
 | `Input` / `Textarea` / `Select` | 自带 label 与 `id` 关联，外观集中在 `ui/control.ts` 的 `controlClasses`。                                                   |
 
 **文案与数据都在 `src/lib/config.ts`。** 首页下载链接、FAQ 增删改都在这个文件，页面不用动。版本号是唯一例外：它由构建时自动解析（见下），config.ts 里不再存具体值。
+
+## SEO
+
+每个路由用 `<Seo>`（`src/lib/components/Seo.svelte`）声明 `title` / `description`，canonical、Open Graph、Twitter Card、robots 由它统一生成；`site.url`（正式域名，在 config.ts）是所有绝对 URL 的来源，换域名只改那一处。
+
+- **结构化数据**：首页注入 `SoftwareApplication`，FAQ 页从 `faqGroups` 生成 `FAQPage`（有机会拿到 FAQ 富结果）。因为 Svelte 不求值 `<script>` 标签内的 `{…}`，这两处用 `{@html}` 注入序列化后的 JSON。
+- **站点地图**：`src/routes/sitemap.xml/+server.ts` 预渲染为静态 `sitemap.xml`，只列需要收录的路由；`static/robots.txt` 引用它。设了 `noindex` 的 `feedback-thanks` 不进 sitemap。
+- **社交分享图**：`static/og.png`（1200×630）和 `static/apple-touch-icon.png`（180×180）是构建时用脚本生成的，匹配品牌色 `#7c4dfa`；想换成设计稿直接覆盖这两个文件即可。
+- `theme-color` 由 `app.html` 引导脚本按当前主题写入、`theme.svelte.ts` 在切换时更新，浏览器顶栏配色随深浅色走。
 
 ## 部署
 

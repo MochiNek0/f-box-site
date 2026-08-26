@@ -1,12 +1,10 @@
 <script lang="ts">
     import { FEEDBACK_EMAIL, site } from "$lib/config";
     import { Button, Card, Container, Icon } from "$lib/components/ui";
+    import Seo from "$lib/components/Seo.svelte";
 </script>
 
-<svelte:head>
-    <title>反馈已提交 · {site.name}</title>
-    <meta name="robots" content="noindex" />
-</svelte:head>
+<Seo title={`反馈已提交 · ${site.name}`} noindex />
 
 <Container width="sm">
     <div class="py-24 sm:py-32">

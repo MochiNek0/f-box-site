@@ -7,14 +7,40 @@
         Container,
         Icon,
     } from "$lib/components/ui";
+    import Seo from "$lib/components/Seo.svelte";
+
+    // 结构化数据：FAQPage 让 Google 有机会把问答渲染成富结果（折叠卡片）。
+    // text 要和页面可见内容一致，所以把 a 和 steps 里的文字都拼进去。
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqGroups
+            .flatMap((g) => g.items)
+            .map((item) => ({
+                "@type": "Question",
+                name: item.q,
+                acceptedAnswer: {
+                    "@type": "Answer",
+                    text: [
+                        item.a,
+                        ...(item.steps ?? []).map((s) =>
+                            [s.text, s.path, s.cmd].filter(Boolean).join(" "),
+                        ),
+                    ].join("\n\n"),
+                },
+            })),
+    };
+
+    const description = `${site.name} 的安装、变速齿轮、自动化与 OCR 常见问题解答。`;
+
+    // Svelte 不求值 <script> 标签内的 {…}，用 {@html} 注入；结束标签拆开拼接避免提前终结脚本块。
+    const ldJson = `<script type="application/ld+json">${JSON.stringify(jsonLd)}<` + `/script>`;
 </script>
 
+<Seo title={`常见问题 · ${site.name}`} {description} />
+
 <svelte:head>
-    <title>常见问题 · {site.name}</title>
-    <meta
-        name="description"
-        content="{site.name} 的安装、变速齿轮、自动化与 OCR 常见问题解答。"
-    />
+    {@html ldJson}
 </svelte:head>
 
 <Container width="sm">
