@@ -18,7 +18,7 @@ const nodeProcess = (globalThis as typeof globalThis & {
 }).process;
 
 /** 上游不可达时的兜底版本，正常情况下永远用不到；仅在 fetch 全挂时出现在页面上。 */
-const FALLBACK_VERSION = '0.0.8';
+const FALLBACK_VERSION = '0.0.9';
 
 const CDN = 'https://fbox-cdn.bearbug.dpdns.org';
 
